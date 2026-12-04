@@ -51,28 +51,42 @@ export default function Directory() {
               <div style={{ padding: 18 }}>
                 <h2 style={{ fontSize: 20, margin: "0 0 8px" }}>{product.title}</h2>
                 {product.description && <p style={{ color: "#5d6872", maxHeight: 72, overflow: "hidden" }}>{product.description}</p>}
-                <form action="/api/checkout" method="get" style={{ display: "grid", gap: 12 }}>
-                  <input type="hidden" name="shop" value={shop} />
-                  <input type="hidden" name="method" value="permalink" />
-                  <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 600 }}>
-                    Variant
-                    <select name="variantId" required style={{ padding: 10, borderRadius: 8, border: "1px solid #b8c2c8" }}>
-                      {product.variants.map((variant) => (
-                        <option key={variant.id} value={variant.variantId} disabled={!variant.availableForSale || variant.quantityAvailable < 1}>
-                          {variant.title} — {formatMoney(variant.priceAmount, variant.priceCurrency)}
-                          {!variant.availableForSale || variant.quantityAvailable < 1 ? " (Unavailable)" : ""}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 600 }}>
-                    Quantity
-                    <input name="quantity" type="number" min="1" max="250" defaultValue="1" required style={{ padding: 10, borderRadius: 8, border: "1px solid #b8c2c8" }} />
-                  </label>
-                  <button type="submit" style={{ padding: "12px 16px", border: 0, borderRadius: 8, background: "#17212b", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
-                    Buy Now with Shopify
-                  </button>
-                </form>
+                {(() => {
+                  // Shopify's availableForSale already accounts for untracked
+                  // inventory and "continue selling when out of stock".
+                  const sellable = product.variants.filter((v) => v.availableForSale);
+                  if (!sellable.length) {
+                    return (
+                      <button type="button" disabled style={{ width: "100%", padding: "12px 16px", border: 0, borderRadius: 8, background: "#e3e7e9", color: "#5d6872", fontWeight: 700 }}>
+                        Sold out
+                      </button>
+                    );
+                  }
+                  return (
+                    <form action="/api/checkout" method="get" style={{ display: "grid", gap: 12, minWidth: 0 }}>
+                      <input type="hidden" name="shop" value={shop} />
+                      <input type="hidden" name="method" value="permalink" />
+                      <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 600, minWidth: 0 }}>
+                        Variant
+                        <select name="variantId" required defaultValue={sellable[0].variantId} style={{ width: "100%", boxSizing: "border-box", padding: 10, borderRadius: 8, border: "1px solid #b8c2c8" }}>
+                          {product.variants.map((variant) => (
+                            <option key={variant.id} value={variant.variantId} disabled={!variant.availableForSale}>
+                              {variant.title === "Default Title" ? "Standard" : variant.title} — {formatMoney(variant.priceAmount, variant.priceCurrency)}
+                              {variant.availableForSale ? "" : " (Sold out)"}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label style={{ display: "grid", gap: 5, fontSize: 13, fontWeight: 600, minWidth: 0 }}>
+                        Quantity
+                        <input name="quantity" type="number" min="1" max="250" defaultValue="1" required style={{ width: "100%", boxSizing: "border-box", padding: 10, borderRadius: 8, border: "1px solid #b8c2c8" }} />
+                      </label>
+                      <button type="submit" style={{ padding: "12px 16px", border: 0, borderRadius: 8, background: "#17212b", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                        Buy Now with Shopify
+                      </button>
+                    </form>
+                  );
+                })()}
               </div>
             </article>
           ))}
