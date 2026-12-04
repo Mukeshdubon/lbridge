@@ -23,7 +23,8 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
   return {
     shop,
     connection: { accountName: connection.accountName },
-    products: products.filter((product) => Array.isArray(product.validationMessages) && product.validationMessages.length === 0),
+    // Only products a buyer can actually choose: no validation issues and at least one variant.
+    products: products.filter((product) => Array.isArray(product.validationMessages) && product.validationMessages.length === 0 && product.variants.length > 0),
   };
 };
 
