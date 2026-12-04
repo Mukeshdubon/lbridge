@@ -10,7 +10,7 @@ export const meta: MetaFunction = () => [
   { name: "description", content: "Discover beauty brands and shop their products. Checkout is completed on each brand's own Shopify store." },
 ];
 
-const listable = { isPublished: true, validationMessages: { equals: [] } } as const;
+const listable = { isPublished: true, validationMessages: { equals: [] }, variants: { some: {} } } as const;
 
 export const loader = async () => {
   const connections = await db.channelConnection.findMany({
